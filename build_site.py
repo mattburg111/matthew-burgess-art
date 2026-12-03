@@ -1,4 +1,4 @@
-"""Generate the Work index and detail pages from YYYY/works.json files."""
+"""Generate homepage images and Work pages from their JSON files."""
 
 import json
 import re
@@ -27,10 +27,16 @@ def page(title, content, prefix=""):
   <header class="site-header">
     <a class="site-name" href="{prefix}index.html">Matthew Burgess</a>
     <nav class="page-nav" aria-label="Main navigation">
-      <a href="{prefix}about.html">About</a>
       <a href="{prefix}portfolio.html" aria-current="page">Work</a>
-      <a href="{prefix}artist-statement.html">Artist statement</a>
+    <a href="{prefix}artist-statement.html">Artist statement</a>
       <a href="{prefix}contact.html">Contact</a>
+      <a class="nav-instagram" href="https://www.instagram.com/matthewburgessceramics/" aria-label="Instagram: @matthewburgessceramics">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false">
+          <rect x="3" y="3" width="18" height="18" rx="5"></rect>
+          <circle cx="12" cy="12" r="4"></circle>
+          <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"></circle>
+        </svg>
+      </a>
     </nav>
   </header>
 {content}
@@ -76,13 +82,49 @@ def read_years(root):
     return years
 
 
+def homepage(root, years):
+    source = root / "homepage.json"
+    data = json.loads(source.read_text(encoding="utf-8"))
+    if not isinstance(data, dict) or not isinstance(data.get("images"), list):
+        raise ValueError(f'{source}: expected an object containing an "images" array')
+
+    descriptions = {}
+    for year, works in years:
+        for work in works:
+            title = work.get("title", "").strip() or "Untitled"
+            for number, filename in enumerate(work["images"], start=1):
+                descriptions[f"{year}/{filename}"] = f"{title}, {year} — view {number}"
+
+    images = []
+    for number, filename in enumerate(data["images"]):
+        if not isinstance(filename, str) or not filename:
+            raise ValueError(f"{source}: image {number + 1} must be a local image path")
+        path = Path(filename)
+        resolved = (root / path).resolve()
+        if (path.is_absolute() or not resolved.is_relative_to(root.resolve())
+                or path.suffix.lower() not in {".jpg", ".jpeg", ".png", ".webp", ".avif", ".gif"}
+                or not resolved.is_file()):
+            raise ValueError(f"{source}: image not found in the site: {filename!r}")
+        alt = descriptions.get(path.as_posix(), "Artwork by Matthew Burgess")
+        loading = ' loading="lazy"' if number else ""
+        images.append(f'        <img src="{quote(path.as_posix())}" alt="{escape(alt)}"{loading}>')
+
+    html = (root / "index.html").read_text(encoding="utf-8")
+    start, end = "<!-- Homepage images: start -->", "<!-- Homepage images: end -->"
+    if html.count(start) != 1 or html.count(end) != 1 or html.index(start) > html.index(end):
+        raise ValueError("index.html: expected one pair of homepage image markers")
+    before = html.split(start, 1)[0]
+    after = html.split(end, 1)[1]
+    return before + start + "\n" + "\n".join(images) + "\n        " + end + after
+
+
 def build(root=ROOT):
     # Validate all source files before changing any generated pages.
     years = read_years(root)
-    sections = []
+    home = homepage(root, years)
+    cards = []
     details = {}
     for year, works in years:
-        cards = []
         for work in works:
             work_id = work["id"]
             title = work.get("title", "").strip()
@@ -109,10 +151,9 @@ def build(root=ROOT):
           <img src="{image_url}" alt="{escape(label)}, {year} — view {number}"{loading}>
         </button>''')
             details[f"work/{work_id}.html"] = page(label, f'''  <main class="work-detail">
-    <a class="detail-back" href="../portfolio.html#year-{year}">&larr; Work / {year}</a>
+    <a class="detail-back" href="../portfolio.html">&larr; Work</a>
     <div class="detail-layout">
       <section class="work-info" aria-labelledby="work-title">
-        <p class="work-year">{year}</p>
         <h1 id="work-title">{escape(label)}</h1>
         {''.join(metadata)}
       </section>
@@ -129,15 +170,10 @@ def build(root=ROOT):
   </dialog>
   <script src="../gallery.js" defer></script>''', prefix="../")
 
-        sections.append(f'''    <section class="year-block" id="year-{year}" aria-labelledby="heading-{year}">
-      <h2 id="heading-{year}">{year}</h2>
-      <div class="work-grid year-grid">
+    content = f'''    <div class="work-grid">
 {chr(10).join(cards)}
-      </div>
-    </section>''')
-
-    content = "\n".join(sections) or '    <p>Selected work coming soon.</p>'
-    outputs = {"portfolio.html": page("Work", f'''  <main class="work-index">
+    </div>''' if cards else '    <p>Selected work coming soon.</p>'
+    outputs = {"index.html": home, "portfolio.html": page("Work", f'''  <main class="work-index">
     <h1>Work</h1>
 {content}
   </main>'''), **details}
@@ -150,4 +186,4 @@ def build(root=ROOT):
 
 if __name__ == "__main__":
     year_count, work_count = build()
-    print(f"Generated Work page: {year_count} year(s), {work_count} artwork page(s).")
+    print(f"Updated homepage and Work page: {year_count} year(s), {work_count} artwork page(s).")

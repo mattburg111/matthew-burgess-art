@@ -63,10 +63,13 @@ h1 {
   min-width: 0;
   height: auto;
   aspect-ratio: 3 / 4;
-  object-fit: cover;
-  object-position: center;
+  object-fit: contain;
+  background: var(--paper);
 }
 .home-nav a, .page-nav a { padding: 4px 0; }
+.home-nav, .page-nav { align-items: center; }
+.nav-instagram { display: inline-flex; align-items: center; justify-content: center; }
+.nav-instagram svg { display: block; width: 18px; height: 18px; }
 .home-nav a:hover, .page-nav a:hover { text-decoration: underline; text-underline-offset: 6px; }
 
 .site-header {
@@ -94,9 +97,6 @@ h1 {
   padding: 64px clamp(28px, 7vw, 112px) 96px;
 }
 .work-index > h1 { font-size: 40px; letter-spacing: -.02em; margin: 0 0 56px; }
-.year-block { margin-bottom: 72px; scroll-margin-top: 28px; }
-.year-block h2 { font-size: 24px; font-weight: 400; margin: 0 0 24px; }
-.year-block + .year-block { border-top: 1px solid; padding-top: 40px; }
 .work-card { display: block; min-width: 0; }
 .work-card:focus-visible { position: relative; z-index: 1; outline-offset: -2px; }
 .work-title { display: block; font-size: 16px; padding: 12px 0 24px; }
@@ -106,7 +106,6 @@ h1 {
 .detail-layout { display: grid; gap: 32px; }
 .work-info { max-width: 720px; }
 .work-info h1 { margin: 0 0 24px; font-size: 36px; letter-spacing: -.02em; overflow-wrap: anywhere; }
-.work-year { margin: 0 0 16px; font-size: 14px; }
 .work-description { font-size: 17px; line-height: 1.65; white-space: pre-line; overflow-wrap: anywhere; }
 .work-dimensions { margin: 24px 0; font-size: 15px; line-height: 1.65; }
 .work-dimensions dt { margin-bottom: 4px; }
@@ -123,7 +122,7 @@ h1 {
   cursor: zoom-in;
 }
 .detail-image:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
-.detail-image img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; }
+.detail-image img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: contain; background: var(--paper); }
 .lightbox {
   position: fixed;
   inset: 0;

@@ -11,10 +11,19 @@ python3 -m http.server 8000
 
 Then visit http://localhost:8000.
 
+## Updating homepage images
+
+Edit `homepage.json` to choose the homepage images. Each entry is a path relative
+to the repository, such as `2026/2026_a9_2.jpg`. Add or remove entries to change
+the selection; move entries to change their order. Images can come from any year.
+
+Run `python3 build_site.py` after editing, then refresh `index.html` in your
+browser. Commit and push both the JSON and generated HTML when publishing.
+
 ## Updating work
 
 Each year has a folder containing its images and a `works.json` file. The Work
-page displays one section per year, newest first. Works and their images appear
+page combines all years into one grid, with newer folders first and no year headings. Works and their images appear
 in the order listed in JSON; the first image is the grid thumbnail.
 
 ```json
@@ -51,7 +60,7 @@ Commit and push the generated HTML along with
 the JSON and images to update GitHub Pages. Generation currently runs locally,
 not automatically on GitHub.
 
-Edit the other HTML pages directly to update the homepage, biography, artist
+Edit the other HTML pages directly to update the biography, artist
 statement, and contact information. Shared styling lives in `styles.css`.
 
 To publish, upload the files to any static web host, or enable GitHub Pages for
